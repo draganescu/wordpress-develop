@@ -24,6 +24,15 @@ class Tests_Option_WpPrimeNetworkOptionCaches extends WP_UnitTestCase {
 		}
 	}
 
+	public static function wpTearDownAfterClass() {
+		global $wpdb;
+
+		if ( is_multisite() ) {
+			$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->sitemeta} WHERE site_id = %d", self::$different_network_id ) );
+			$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->site} WHERE id = %d", self::$different_network_id ) );
+		}
+	}
+
 	/**
 	 * Tests that wp_prime_network_option_caches() primes multiple options.
 	 *
@@ -138,7 +147,7 @@ class Tests_Option_WpPrimeNetworkOptionCaches extends WP_UnitTestCase {
 		// Store the initial database query count.
 		$initial_query_count = get_num_queries();
 
-		// Call the wp_prime_network_option_caches() function second time
+		// Call the wp_prime_network_option_caches() function second time.
 		wp_prime_network_option_caches( $network_id, $options_to_prime );
 
 		// Ensure no additional database queries were made.
